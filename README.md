@@ -1,8 +1,8 @@
-# FNS Rust — Fast Note Sync 服务端（Rust 重写版）
+# Fast Note Sync Rust
 
-> 上游 `haierkeys/fast-note-sync-service`（Go v3.6.1）的 **Rust 全量重写**：对外协议、SQLite schema、磁盘数据布局、JWT 密钥派生与既有客户端完全兼容，单二进制内嵌 WebGUI，可直接替换 Go 服务运行。
+> **为 Obsidian Fast Note Sync 打造的高性能 Rust 服务端**：**10× 更省内存**（空闲 11.8 MB / 峰值 34.0 MB，对比 Go 版 121.5 MB / 568.6 MB）、**最高 4.7× 更低延迟与 4.5× 更高吞吐**、**零 GC 停顿**、**31.8 MB 单二进制内嵌 WebGUI**（对比 Go 镜像 429 MB）。
 >
-> 这不是一个只覆盖读路径的骨架——**94/94 REST 路由、29/29 WebSocket action、26/26 MCP 工具**全部实现；在 9,241 篇笔记的生产数据副本上完成读路径逐字节零差异对拍、写路径 26/26 全链路验证，并已完成线上流量切换（旧 Go 实例保留为即回滚后端）。
+> **零成本原位替换**：完整实现上游 `haierkeys/fast-note-sync-service`（Go v3.6.1）的 **94/94 REST 路由、29/29 WebSocket action（含 pv2 Protobuf）、26/26 MCP 工具**，对外协议、SQLite Schema、磁盘布局与 JWT 派生完全兼容——现有 Obsidian 插件与数据库无需迁移即可直接切换，并已在 **9,241 篇笔记**的生产库上完成读路径零差异对拍、写路径 26/26 全链路验证并稳定承载日常同步；同时新增 `POST /api/note` 防误清空护栏（`FNS_ANTI_WIPE_PREFIXES`）、配置热更新与精简自托管看板。
 
 ## 核心实测摘要
 
@@ -22,10 +22,8 @@
 
 几个最直观的数字：
 
-- **`GET /api/note` 串行**：Go p50 `3.80 ms` / p99 `7.13 ms` / `259.5 req/s` → Rust **`0.81 ms` / `1.62 ms` / `1,178.8 req/s`**（吞吐 **4.5×**）。
 - **`GET /api/note` 并发 100**：Go p99 **`303.15 ms`** → Rust **`35.29 ms`**（尾延迟 **8.6×**）。
-- **内存峰值**：Go 进程生命周期 HWM 最高 **`568.6 MB`**，Rust 全程不超过 **`34.0 MB`**。
-- **二进制**：Go 镜像 429 MB → Rust 单文件 31.8 MB，内嵌完整 WebGUI、无需外部静态目录。
+- **弱机交叉验证（5 核 / 10 GB）**：Go 空闲 RSS `123.4 MB` / 峰值 HWM `256.9 MB` → Rust **`7.6 MB` / `23.7 MB`**（16.2× / 10.8×）。
 - **代码规模**：Rust 后端源码 **41,133 行** + 测试 **18,128 行**；上游 Go v3.6.1 非测试业务代码 **73,988 行**。
 
 ## 项目定位
