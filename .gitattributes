@@ -1,0 +1,12 @@
+# WebGUI 前端是 Go 仓库的 Vite 打包产物，原样嵌入、一行未改。
+# 标记为 vendored 让 GitHub 语言统计只算我们写的代码（Rust），
+# 否则 24MB 的 JS/字体会把 Rust 挤到 20%。
+fns-rust/frontend/** linguist-vendored
+fns-rust/docs/**     linguist-vendored
+
+# 预压缩副本不计入统计
+*.br linguist-generated
+*.gz linguist-generated
+
+# 文档不计入语言统计
+*.md linguist-documentation

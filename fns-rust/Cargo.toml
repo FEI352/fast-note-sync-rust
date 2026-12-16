@@ -1,0 +1,57 @@
+[package]
+name = "fns-rust"
+version = "0.1.0"
+edition = "2021"
+description = "FNS (fast-note-sync) 协议垂直切片：Rust 重写骨架"
+
+[dependencies]
+axum = { version = "0.8", features = ["ws"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "time", "sync", "fs"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite", "macros"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+jsonwebtoken = "9"
+# 配置可写持有：`parking_lot::RwLock` 的 guard 是 `Send`（`std::sync::RwLockReadGuard`
+# 不是），可跨 await 安全持有；离线缓存已有 0.12.5。
+parking_lot = { version = "0.12", features = ["arc_lock", "send_guard"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+chrono = "0.4"
+# 密码哈希必须与 Go 侧 `golang.org/x/crypto/bcrypt`（cost=10）逐算法一致，不得自创方案。
+bcrypt = "0.15"
+# WS 读写需要 SinkExt/StreamExt 与 SplitSink/SplitStream。
+futures-util = "0.3"
+# 三方合并（P0-18）：Neil Fraser diff-match-patch 的 Rust 移植，
+# 默认参数与 Go 侧 github.com/sergi/go-diff 一致（timeout 1s / patch_margin 4 /
+# match_maxbits 32 / match_threshold 0.5 / delete_threshold 0.5 / edit_cost 0）。
+diff_match_patch = "0.3"
+# frontmatter 解析/合并（P0-2 patch_frontmatter）：对齐 Go 的 yaml.v3 语义。
+# 不用 default-features（避免拉 yaml-rust 的不安全特性）。
+serde_yaml = { version = "0.9.34", default-features = false }
+# 正则替换（P0-2 replace）：对齐 Go regexp 的主要路径。
+regex = "1"
+# 分享令牌 HMAC-SHA256 签名与 URL-safe base64 编解码（对齐 Go 侧 ShareAuthToken）。
+hmac = "0.12"
+sha2 = "0.10"
+base64 = "0.22"
+# WebGUI 静态资源嵌入（对齐 Go `main.go:10` 的 `//go:embed frontend docs`）。
+# `mime-guess` 用于未命中 `setContentType` 映射时的 Content-Type 推断。
+rust-embed = { version = "8", features = ["mime-guess"] }
+# Content-Type 推断（Go 未命中 setContentType 时由 mime.TypeByExtension 兜底）。
+# 与 rust-embed 的 mime-guess 特性共用同一份 mime_guess crate，不新增依赖。
+mime_guess = "2"
+# `/api/version/probe`（Go `source_selector.go`）需要向 GitHub/CNB 发真实 HEAD 请求。
+# 原先只作 dev-dependency（集成测试用）；测试与运行时共用同一份，不额外引入 crate。
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+tempfile = "3"
+tokio-tungstenite = "0.24"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
