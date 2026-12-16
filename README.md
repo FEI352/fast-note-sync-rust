@@ -9,6 +9,10 @@
 >
 > **零成本原位替换**：完整实现上游 `haierkeys/fast-note-sync-service`（Go v3.6.1）的 **94/94 REST 路由、29/29 WebSocket action（含 pv2 Protobuf）、26/26 MCP 工具**，对外协议、SQLite Schema、磁盘布局与 JWT 派生完全兼容——现有 Obsidian 插件与数据库无需迁移即可直接切换，并已在 **9,241 篇笔记**的生产库上完成读路径零差异校验、写路径 26/26 全链路验证并稳定承载日常同步；同时新增 `POST /api/note` 防误清空护栏（`FNS_ANTI_WIPE_PREFIXES`）、配置热更新与精简自托管看板。
 
+![Fast Note Sync Rust Embedded WebGUI Dashboard](docs/assets/dashboard.png)
+
+*内嵌 WebGUI 看板：深色自托管 Dashboard，一屏掌握 Vault 管理、系统资源、在线客户端与版本信息。*
+
 ## 快速开始
 
 ### 3 条命令跑起来
@@ -345,7 +349,7 @@ storage/
 
 ## WebGUI
 
-WebGUI 基于上游 `haierkeys/fast-note-sync-webgui` 的构建产物，经自托管化改版后通过 `rust-embed` 内嵌进单二进制：
+WebGUI 基于上游 `haierkeys/fast-note-sync-webgui` 的构建产物，经自托管化改版后通过 `rust-embed` 内嵌进单二进制。界面预览见顶部 [docs/assets/dashboard.png](docs/assets/dashboard.png)。
 
 - **精简看板**：笔记库管理、服务信息、在线客户端、版本信息四块布局，移除帮助与支持面板。
 - **完全自托管**：版本检查默认指向本仓库 `FEI352/fast-note-sync-rust`，仓库链接与更新探测源均可配置；已移除 CNB 镜像入口；侧栏站点域名来自 `window.location.hostname`，无硬编码部署域名。
